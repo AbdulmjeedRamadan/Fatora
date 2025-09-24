@@ -19,7 +19,7 @@ import { Invoice, Customer, Item } from '../types/models';
 import { getInvoiceById, listCustomers, listItems, computeLine } from '../services/store';
 import { useTranslate } from '../i18n/i18n';
 
-// Renders the invoice print page with customer and item details.
+// Printable A4 view showing invoice details
 export const PrintA4: React.FC = () => {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -30,6 +30,7 @@ export const PrintA4: React.FC = () => {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Load invoice and related data then prepare the view
   useEffect(() => {
     if (!id) {
       navigate('/invoice');
@@ -58,12 +59,12 @@ export const PrintA4: React.FC = () => {
     setLoading(false);
   }, [id, navigate]);
 
-  // Triggers the browser print dialog.
+  // Trigger browser print dialog
   const handlePrint = () => {
     window.print();
   };
 
-  // Navigates back to the invoice creation page.
+  // Navigate back to invoice page
   const handleBack = () => {
     navigate('/invoice');
   };
@@ -166,7 +167,7 @@ export const PrintA4: React.FC = () => {
                 
                 return (
                   <TableRow key={index}>
-                    <TableCell>{item?.name || 'منتج غير معروف'}</TableCell>
+                    <TableCell>{item ? item.name : 'منتج غير معروف'}</TableCell>
                     <TableCell align="right">{line.price.toFixed(2)} ريال</TableCell>
                     <TableCell align="right">{line.qty}</TableCell>
                     <TableCell align="right">{line.vatPercent}%</TableCell>

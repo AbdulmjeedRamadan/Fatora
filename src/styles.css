@@ -135,15 +135,7 @@ body {
 }
 
 /* Form Field RTL */
-[dir="rtl"] .MuiTextField-root .MuiInputLabel-root {
-  right: 0;
-  left: auto;
-  transform-origin: top right;
-}
-
-[dir="rtl"] .MuiTextField-root .MuiInputLabel-shrink {
-  transform: translate(-14px, -9px) scale(0.75);
-}
+/* Use MUI default RTL handling for labels to avoid misalignment */
 
 [dir="rtl"] .MuiTextField-root .MuiInputBase-input {
   text-align: right;

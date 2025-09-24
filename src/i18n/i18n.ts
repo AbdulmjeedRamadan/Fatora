@@ -3,7 +3,7 @@ import enTranslations from './en.json';
 import arTranslations from './ar.json';
 import { useSyncExternalStore } from 'react';
 
-const langKey = 'sales-mini-language';
+const langKey = 'fatora-language';
 
 const storedLang = localStorage.getItem(langKey) as Lang;
 let currentLang: Lang = 'en';
@@ -15,12 +15,12 @@ const translations = { en: enTranslations, ar: arTranslations };
 
 const subscribers = new Set<() => void>();
 
-// Gets the current language setting.
+// Returns the current language
 export const getLang = (): Lang => {
   return currentLang;
 };
 
-// Updates the language and notifies all subscribers.
+// Updates the language and notifies subscribers
 export const setLang = (lang: Lang) => {
   if (currentLang === lang) {
     return;
@@ -37,7 +37,7 @@ export const setLang = (lang: Lang) => {
   }
 };
 
-// Gets the translated text for the given key.
+// Looks up a translation for a given key
 export const translate = (key: string): string => {
   const table = translations[currentLang] as any;
   if (table[key]) {
@@ -47,7 +47,7 @@ export const translate = (key: string): string => {
   }
 };
 
-// Hook that returns a translation function with auto-updates.
+// Hook that returns a translate() function and re-renders on language change
 export const useTranslate = () => {
   const lang = useSyncExternalStore(
     (callback) => { 
@@ -68,7 +68,7 @@ export const useTranslate = () => {
   };
 };
 
-// Returns text direction based on current language.
+// Returns page direction based on language (ar -> rtl, en -> ltr)
 export const dir = (): 'ltr' | 'rtl' => {
   if (currentLang === 'ar') {
     return 'rtl';
@@ -77,6 +77,7 @@ export const dir = (): 'ltr' | 'rtl' => {
   }
 };
 
+// Hook that returns the current language and subscribes to changes
 export const useLang = () => {
   return useSyncExternalStore(
     (callback) => { 

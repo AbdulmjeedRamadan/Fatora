@@ -10,14 +10,14 @@ interface NavItem {
   label: string;
 }
 
-// Renders the main navigation bar with page links and language toggle.
+// Top navigation bar with routing and language toggle
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const lang = useLang();
   const translate = useTranslate();
 
-  // Switches between Arabic and English languages.
+  // Toggle language between Arabic and English
   const toggleLanguage = () => {
     if (lang === 'en') {
       setLang('ar');
@@ -26,7 +26,7 @@ const Navbar: React.FC = () => {
     }
   };
 
-  // Creates the navigation menu items.
+  // Build navigation items for the header
   const createNavItems = () => {
     const items: NavItem[] = [];
     items.push({ key: 'home', path: '/', label: translate('nav.home') });
@@ -40,7 +40,7 @@ const Navbar: React.FC = () => {
   const currentDirection = dir();
   const isRTL = currentDirection === 'rtl';
 
-  // Renders navigation buttons with active page highlighting.
+  // Render nav buttons and highlight the active one
   const renderNavButtons = () => {
     const buttons = [];
     for (let itemIndex = 0; itemIndex < navItems.length; itemIndex++) {
@@ -68,6 +68,7 @@ const Navbar: React.FC = () => {
     return buttons;
   };
 
+  // Tooltip text for the language toggle button
   const getLanguageButtonTitle = () => {
     if (lang === 'en') {
       return 'Switch to Arabic';
@@ -76,6 +77,7 @@ const Navbar: React.FC = () => {
     }
   };
 
+  // Short text shown inside the language button
   const getLanguageText = () => {
     if (lang === 'en') {
       return 'AR';

@@ -13,11 +13,13 @@ import { EditDialog } from '../components/EditDialog';
 import { FormField } from '../components/FormField';
 import { Country } from '../types/models';
 import { listCountries, createCountry, updateCountry, deleteCountry } from '../services/store';
+import { useLang } from '../i18n/i18n';
 import { useTranslate } from '../i18n/i18n';
 
-// Renders the countries management page with CRUD operations.
+// Manage countries: add, edit, delete, and search
 export const Countries: React.FC = () => {
   const translate = useTranslate();
+  useLang();
   const [countries, setCountries] = useState<Country[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
@@ -32,24 +34,24 @@ export const Countries: React.FC = () => {
     loadCountries();
   }, []);
 
-  // Loads countries from the store and updates the list.
+  // Load countries from the store
   const loadCountries = () => {
     setCountries(listCountries());
   };
 
-  // Opens the dialog to add a new country.
+  // Open dialog for adding a new country
   const handleAdd = () => {
     setSelectedCountry(null);
     setDialogOpen(true);
   };
 
-  // Opens the dialog to edit the selected country.
+  // Open dialog for editing the selected country
   const handleEdit = (country: Country) => {
     setSelectedCountry(country);
     setDialogOpen(true);
   };
 
-  // Deletes the selected country after confirmation.
+  // Delete a country after user confirmation
   const handleDelete = (country: Country) => {
     if (window.confirm(`Are you sure you want to delete ${country.name}?`)) {
       const success = deleteCountry(country.id);
@@ -62,7 +64,7 @@ export const Countries: React.FC = () => {
     }
   };
 
-  // Saves the country data and closes the dialog on success.
+  // Save (create/update) then notify user
   const handleSave = (values: Record<string, any>) => {
     const errors = validateCountry(values);
     if (errors) return;
@@ -81,7 +83,7 @@ export const Countries: React.FC = () => {
     }
   };
 
-  // Validates country data and checks for duplicate codes.
+  // Validate before save (unique code and required name)
   const validateCountry = (values: Record<string, any>): Record<string, string> | null => {
     const errors: Record<string, string> = {};
 
@@ -112,7 +114,7 @@ export const Countries: React.FC = () => {
     return hasErrors ? errors : null;
   };
 
-  // Shows success or error message in the snackbar.
+  // Show a brief toast message
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity });
   };

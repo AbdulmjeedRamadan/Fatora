@@ -13,11 +13,13 @@ import { EditDialog } from '../components/EditDialog';
 import { FormField } from '../components/FormField';
 import { Customer } from '../types/models';
 import { listCustomers, createCustomer, updateCustomer, deleteCustomer } from '../services/store';
+import { useLang } from '../i18n/i18n';
 import { useTranslate } from '../i18n/i18n';
 
-// Renders the customers management page with CRUD operations.
+// Manage customers: add, edit, delete, and search
 export const Customers: React.FC = () => {
   const translate = useTranslate();
+  useLang();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -32,24 +34,24 @@ export const Customers: React.FC = () => {
     loadCustomers();
   }, []);
 
-  // Loads customers from the store and updates the list.
+  // Load customers from the store
   const loadCustomers = () => {
     setCustomers(listCustomers());
   };
 
-  // Opens the dialog to add a new customer.
+  // Open dialog to add a new customer
   const handleAdd = () => {
     setSelectedCustomer(null);
     setDialogOpen(true);
   };
 
-  // Opens the dialog to edit the selected customer.
+  // Open dialog to edit the selected customer
   const handleEdit = (customer: Customer) => {
     setSelectedCustomer(customer);
     setDialogOpen(true);
   };
 
-  // Deletes the selected customer after confirmation.
+  // Delete the selected customer after confirmation
   const handleDelete = (customer: Customer) => {
     if (window.confirm(`Are you sure you want to delete ${customer.name}?`)) {
       const success = deleteCustomer(customer.id);
@@ -62,7 +64,7 @@ export const Customers: React.FC = () => {
     }
   };
 
-  // Saves the customer data and closes the dialog on success.
+  // Save (create/update) then notify user
   const handleSave = (values: Record<string, any>) => {
     const errors = validateCustomer(values);
     if (errors) return;
@@ -81,7 +83,7 @@ export const Customers: React.FC = () => {
     }
   };
 
-  // Validates customer data and checks for duplicate names/emails.
+  // Validate: name required, phone required, email valid and unique
   const validateCustomer = (values: Record<string, any>): Record<string, string> | null => {
     const errors: Record<string, string> = {};
 
@@ -137,7 +139,7 @@ export const Customers: React.FC = () => {
     return hasErrors ? errors : null;
   };
 
-  // Shows success or error message in the snackbar.
+  // Show a brief toast message
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity });
   };

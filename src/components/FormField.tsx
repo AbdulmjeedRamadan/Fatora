@@ -16,7 +16,7 @@ interface FormFieldProps {
   rows?: number;
 }
 
-// Renders a text input field with error messages and helper text.
+// Simple text field wrapper with error/helper text support
 export const FormField: React.FC<FormFieldProps> = (props) => {
   const hasError = props.error ? true : false;
   let displayText = '';

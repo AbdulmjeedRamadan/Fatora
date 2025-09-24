@@ -4,7 +4,7 @@ export const makeId = (): string => {
   return Math.random().toString(36).substr(2, 9);
 };
 
-const invoiceKey = 'salesApp:lastInvoiceNo';
+const invoiceKey = 'fatora:lastInvoiceNo';
 
 const getLastNum = (): number => {
   try {

@@ -31,7 +31,7 @@ interface DataTableProps {
   onSearchChange: (query: string) => void;
 }
 
-// Displays a table containing data with options to search, edit, and remove entries.
+// Displays tabular data with search, edit and delete actions
 export const DataTable: React.FC<DataTableProps> = (props) => {
   const columns = props.columns;
   const rows = props.rows;
@@ -41,7 +41,7 @@ export const DataTable: React.FC<DataTableProps> = (props) => {
   const onSearchChange = props.onSearchChange;
   const translate = useTranslate();
 
-  // Filters the rows of the table according to the search query.
+  // Filters rows by the search query (case-insensitive)
   const filterRows = () => {
     if (!searchQuery) {
       return rows;
@@ -73,7 +73,7 @@ export const DataTable: React.FC<DataTableProps> = (props) => {
 
   const filteredRows = filterRows();
 
-  // Constructs the rows of the table based on the filtered data.
+  // Renders table rows using the filtered dataset
 
   const renderTableRows = () => {
     if (filteredRows.length === 0) {
@@ -130,7 +130,7 @@ export const DataTable: React.FC<DataTableProps> = (props) => {
         return tableRows;
   }; 
 
- // Constructs the table headers with action buttons.
+ // Renders column headers and action headers
   const renderTableHeaders = () => {
     const headers = [];
     for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {

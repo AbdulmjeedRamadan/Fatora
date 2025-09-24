@@ -24,12 +24,14 @@ import {
 import { Add, Delete } from '@mui/icons-material';
 import { Customer, Item, InvoiceLine } from '../types/models';
 import { listCustomers, listItems, createInvoice, computeLine } from '../services/store';
-import { useTranslate } from '../i18n/i18n';
+import { useTranslate, useLang } from '../i18n/i18n';
 
-// Renders the invoice creation page with line items and customer selection.
+// Invoice creation page: pick a customer, add lines, and compute totals
 export const Invoice: React.FC = () => {
   const navigate = useNavigate();
   const translate = useTranslate();
+  const currentLang = useLang();
+  const isRTL = currentLang === 'ar';
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -47,7 +49,7 @@ export const Invoice: React.FC = () => {
     setItems(listItems());
   }, []);
 
-  // Adds a new line item to the invoice.
+  // Add a new invoice line
   const addLine = () => {
     const newLine = { itemId: '', price: 0, qty: 1, vatPercent: 15 };
     const updatedLines = lines.slice();
@@ -55,7 +57,7 @@ export const Invoice: React.FC = () => {
     setLines(updatedLines);
   };
 
-  // Removes a line item from the invoice.
+  // Remove a line by its index
   const removeLine = (index: number) => {
     const updatedLines = [];
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -66,7 +68,7 @@ export const Invoice: React.FC = () => {
     setLines(updatedLines);
   };
 
-  // Updates a specific field in the invoice line item.
+  // Update a line field (item/price/qty/vat)
   const updateLine = (index: number, field: string, value: any) => {
     const newLines = lines.slice();
     const currentLine = newLines[index];
@@ -102,7 +104,7 @@ export const Invoice: React.FC = () => {
     setLines(newLines);
   };
 
-  // Checks if the invoice can be saved based on required fields.
+  // Validate minimal conditions to enable save
   const canSave = () => {
     if (!selectedCustomer) {
       return false;
@@ -122,7 +124,7 @@ export const Invoice: React.FC = () => {
     return true;
   };
 
-  // Saves the invoice and navigates to print page on success.
+  // Save invoice and navigate to print page on success
   const handleSave = () => {
     if (!selectedCustomer) {
       showSnackbar(translate('validation.selectCustomer'), 'error');
@@ -160,12 +162,12 @@ export const Invoice: React.FC = () => {
     }
   };
 
-  // Shows success or error message in the snackbar.
+  // Show a small toast (success/error)
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity });
   };
 
-  // Computes invoice totals from all line items.
+  // Compute invoice totals (subtotal, vat, grand)
   const getTotals = () => {
     if (lines.length === 0) {
       return { subtotal: 0, totalVat: 0, grandTotal: 0 };
@@ -196,6 +198,18 @@ export const Invoice: React.FC = () => {
 
   const totals = getTotals();
 
+  // Formats money based on current language with proper suffix
+  // Format number and append currency per language
+  const formatMoney = (value: number): string => {
+    const locale = isRTL ? 'ar-SA' : 'en-SA';
+    const formatter = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const suffix = isRTL ? translate('currency.word') : translate('currency.code');
+    return `${formatter.format(value)} ${suffix}`;
+  };
+
   return (
     <Container maxWidth="lg" sx={{ paddingTop: 4, paddingBottom: 4 }}>
       <Typography variant="h4" component="h1" marginBottom={2}>
@@ -204,56 +218,70 @@ export const Invoice: React.FC = () => {
 
       <Paper sx={{ padding: 3, marginBottom: 3 }}>
         <Typography variant="h6" marginBottom={2}>
-          Invoice Details
+          {translate('invoice.details')}
         </Typography>
-        
-        <Box display="flex" gap={2} marginBottom={2}>
-          <TextField
-            label={translate('labels.date')}
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            InputLabelProps={{ shrink: true }}
-            sx={{ minWidth: 150 }}
-          />
-          
-          <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel>{translate('labels.customer')}</InputLabel>
-            <Select
-              value={selectedCustomer}
-              onChange={(event) => setSelectedCustomer(event.target.value)}
-              label={translate('labels.customer')}
-            >
-              {customers.map((customer) => (
-                <MenuItem key={customer.id} value={customer.id}>
-                  {customer.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+
+        <Box display="grid" gridTemplateColumns="repeat(12, 1fr)" gap={2} marginBottom={2}>
+          {/* Customer right in AR, left in EN */}
+          <Box gridColumn={{ xs: 'span 12', md: 'span 6' }} sx={(theme) => ({ order: theme.direction === 'rtl' ? 1 : 2 })}>
+            <FormControl fullWidth>
+              <InputLabel id="customer-label">{translate('labels.customer')}</InputLabel>
+              <Select
+                labelId="customer-label"
+                id="customer-select"
+                value={selectedCustomer}
+                onChange={(event) => setSelectedCustomer(event.target.value)}
+                label={translate('labels.customer')}
+              >
+                {customers.map((customer) => (
+                  <MenuItem key={customer.id} value={customer.id}>
+                    {customer.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+          {/* Date left in AR, right in EN */}
+          <Box gridColumn={{ xs: 'span 12', md: 'span 6' }} sx={(theme) => ({ order: theme.direction === 'rtl' ? 2 : 1 })}>
+            <Box dir={isRTL ? 'rtl' : 'ltr'}>
+              <TextField
+                fullWidth
+                label={translate('labels.date')}
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                InputLabelProps={{ shrink: true }}
+                inputProps={{ style: { textAlign: isRTL ? 'right' : 'left' } }}
+              />
+            </Box>
+          </Box>
         </Box>
-        
-        <TextField
-          label={translate('labels.remarks')}
-          value={remarks}
-          onChange={(event) => setRemarks(event.target.value)}
-          fullWidth
-          multiline
-          rows={2}
-        />
+
+        <Box dir={isRTL ? 'rtl' : 'ltr'}>
+          <TextField
+            label={translate('labels.remarks')}
+            value={remarks}
+            onChange={(event) => setRemarks(event.target.value)}
+            fullWidth
+            multiline
+            rows={3}
+            InputLabelProps={{ shrink: true }}
+            inputProps={{ style: { textAlign: isRTL ? 'right' : 'left' } }}
+          />
+        </Box>
       </Paper>
 
       <Paper sx={{ padding: 3, marginBottom: 3 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" marginBottom={2}>
           <Typography variant="h6">
-            Line Items
+            {translate('invoice.lineItems')}
           </Typography>
           <Button
             variant="contained"
             startIcon={<Add />}
             onClick={addLine}
           >
-            {translate('invoice.addLine')}
+            {translate('invoice.addProduct')}
           </Button>
         </Box>
 
@@ -270,7 +298,7 @@ export const Invoice: React.FC = () => {
                   <TableCell>{translate('labels.price')}</TableCell>
                   <TableCell>{translate('labels.qty')}</TableCell>
                   <TableCell>{translate('labels.vat')}</TableCell>
-                  <TableCell>Line Total</TableCell>
+                  <TableCell>{translate('invoice.total')}</TableCell>
                   <TableCell width={50}></TableCell>
                 </TableRow>
               </TableHead>
@@ -300,7 +328,7 @@ export const Invoice: React.FC = () => {
                           value={line.price}
                           onChange={(event) => updateLine(index, 'price', parseFloat(event.target.value) || 0)}
                           size="small"
-                          inputProps={{ step: 0.01 }}
+                          inputProps={{ step: 0.01, style: { textAlign: isRTL ? 'right' : 'left' } }}
                         />
                       </TableCell>
                       <TableCell>
@@ -309,7 +337,7 @@ export const Invoice: React.FC = () => {
                           value={line.qty}
                           onChange={(event) => updateLine(index, 'qty', parseInt(event.target.value) || 0)}
                           size="small"
-                          inputProps={{ min: 1, step: 1 }}
+                          inputProps={{ min: 1, step: 1, style: { textAlign: isRTL ? 'right' : 'left' } }}
                         />
                       </TableCell>
                       <TableCell>
@@ -318,11 +346,11 @@ export const Invoice: React.FC = () => {
                           value={line.vatPercent}
                           onChange={(event) => updateLine(index, 'vatPercent', parseFloat(event.target.value) || 0)}
                           size="small"
-                          inputProps={{ min: 0, max: 100, step: 0.01 }}
+                          inputProps={{ min: 0, max: 100, step: 0.01, style: { textAlign: isRTL ? 'right' : 'left' } }}
                         />
                       </TableCell>
                       <TableCell>
-{lineTotals.grand.toFixed(2)} ريال
+                        {formatMoney(lineTotals.grand)}
                       </TableCell>
                       <TableCell>
                         <IconButton
@@ -345,17 +373,17 @@ export const Invoice: React.FC = () => {
       <Paper sx={{ padding: 3, marginBottom: 3 }}>
         <Box display="flex" justifyContent="flex-end">
           <Box sx={{ minWidth: 200 }}>
-            <Box display="flex" justifyContent="space-between" marginBottom={1}>
-              <Typography>{translate('labels.subtotal')}:</Typography>
-              <Typography>{totals.subtotal.toFixed(2)} ريال</Typography>
+            <Box display="flex" justifyContent={isRTL ? 'space-between' : 'space-between'} marginBottom={1} sx={{ direction: isRTL ? 'rtl' : 'ltr' }}>
+              <Typography>{translate('invoice.subtotal')}:</Typography>
+              <Typography>{formatMoney(totals.subtotal)}</Typography>
             </Box>
-            <Box display="flex" justifyContent="space-between" marginBottom={1}>
-              <Typography>{translate('labels.totalVat')}:</Typography>
-              <Typography>{totals.totalVat.toFixed(2)} ريال</Typography>
+            <Box display="flex" justifyContent={isRTL ? 'space-between' : 'space-between'} marginBottom={1} sx={{ direction: isRTL ? 'rtl' : 'ltr' }}>
+              <Typography>{translate('invoice.totalVat')}:</Typography>
+              <Typography>{formatMoney(totals.totalVat)}</Typography>
             </Box>
-            <Box display="flex" justifyContent="space-between" borderTop={1} pt={1}>
-              <Typography variant="h6">{translate('labels.grandTotal')}:</Typography>
-              <Typography variant="h6">{totals.grandTotal.toFixed(2)} ريال</Typography>
+            <Box display="flex" justifyContent={isRTL ? 'space-between' : 'space-between'} borderTop={1} pt={1} sx={{ direction: isRTL ? 'rtl' : 'ltr' }}>
+              <Typography variant="h6">{translate('invoice.grandTotal')}:</Typography>
+              <Typography variant="h6">{formatMoney(totals.grandTotal)}</Typography>
             </Box>
           </Box>
         </Box>

@@ -17,12 +17,12 @@ interface QuickAction {
   path: string;
 }
 
-// Renders the home page with quick action cards.
+// Home page with quick navigation cards
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const translate = useTranslate();
 
-  // Creates the list of available quick actions.
+  // Build the list of quick actions for navigation
   const createQuickActions = (): QuickAction[] => {
     const actions: QuickAction[] = [];
     actions.push({ title: translate('nav.countries'), path: '/countries' });
@@ -33,7 +33,7 @@ export const Home: React.FC = () => {
 
   const quickActions = createQuickActions();
 
-  // Renders quick action cards in a grid layout.
+  // Render the action cards with a button to navigate
   const renderActionCards = () => {
     const cards = [];
     for (let actionIndex = 0; actionIndex < quickActions.length; actionIndex++) {

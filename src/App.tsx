@@ -10,22 +10,19 @@ import { Invoice } from './pages/Invoice';
 import { PrintA4 } from './pages/PrintA4';
 import { useLang, dir } from './i18n/i18n';
 
-// Main app component with theme setup and routing.
+// Root app component: theme setup and routing between pages
 function App() {
   const lang = useLang();
   
-  // Creates theme configuration with RTL/LTR support.
+  // Build MUI theme and set direction (RTL/LTR) based on language
   const createThemeConfig = () => {
+    const directionValue = dir();
     return createTheme({
       palette: {
-        primary: {
-          main: '#1976d2',
-        },
-        secondary: {
-          main: '#dc004e',
-        },
+        primary: { main: '#1976d2' },
+        secondary: { main: '#dc004e' },
       },
-      direction: dir(),
+      direction: directionValue,
     });
   };
 
@@ -36,7 +33,7 @@ function App() {
     document.documentElement.dir = dir();
   }, [lang]);
 
-  // Renders all application routes.
+  // Define application routes
   const renderRoutes = () => {
     return (
       <Routes>

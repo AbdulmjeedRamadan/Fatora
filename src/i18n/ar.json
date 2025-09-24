@@ -1,5 +1,5 @@
 {
-  "app.title": "تطبيق المبيعات المصغر",
+  "app.title": "فاتورة",
   "nav.home": "الرئيسية",
   "nav.countries": "الدول",
   "nav.customers": "العملاء", 
@@ -28,31 +28,48 @@
   "labels.totalVat": "إجمالي الضريبة",
   "labels.grandTotal": "المجموع الكلي",
   "labels.invoiceNo": "رقم الفاتورة",
-  "validation.required": "This field is required",
-  "validation.email": "Please enter a valid email",
-  "validation.qtyPositive": "Quantity must be greater than 0",
-  "validation.noItems": "Need at least one item in invoice",
-  "validation.selectCustomer": "Please select a customer",
-  "validation.selectItems": "Please select items for all lines",
-  "validation.vatRange": "VAT must be between 0 and 100",
-  "validation.codeExists": "This code already exists",
-  "validation.customerExists": "Customer with this name exists",
-  "validation.emailExists": "Customer with this email exists",
-  "msg.saved": "Saved successfully",
-  "msg.deleted": "Deleted successfully", 
-  "msg.error": "Something went wrong",
-  "msg.noData": "No data available",
-  "msg.searchPlaceholder": "Search...",
-  "empty.noData": "No data yet",
-  "empty.noCountries": "No countries added yet",
-  "empty.noCustomers": "No customers added yet",
-  "actions.addFirst": "Add first item",
-  "actions.addFirstCountry": "Add first country",
-  "actions.addFirstCustomer": "Add first customer",
-  "home.welcome": "مرحباً بك في برنامج المبيعات",
-  "home.description": "برنامج بسيط لإدارة المبيعات والعملاء والفواتير",
-  "invoice.selectCustomer": "Select Customer",
-  "invoice.selectItem": "Select Item",
-  "invoice.addLine": "Add Line Item",
-  "invoice.saveInvoice": "Save Invoice"
+  "validation.required": "هذا الحقل مطلوب",
+  "validation.email": "الرجاء إدخال بريد إلكتروني صحيح",
+  "validation.qtyPositive": "يجب أن تكون الكمية أكبر من 0",
+  "validation.noItems": "يجب إضافة عنصر واحد على الأقل",
+  "validation.selectCustomer": "الرجاء اختيار العميل",
+  "validation.selectItems": "الرجاء اختيار العناصر لكل الأسطر",
+  "validation.vatRange": "يجب أن تكون الضريبة بين 0 و 100",
+  "validation.codeExists": "هذا الكود موجود مسبقًا",
+  "validation.customerExists": "يوجد عميل بنفس الاسم",
+  "validation.emailExists": "يوجد عميل بنفس البريد",
+  "msg.saved": "تم الحفظ بنجاح",
+  "msg.deleted": "تم الحذف بنجاح", 
+  "msg.error": "حدث خطأ ما",
+  "msg.noData": "لا توجد بيانات",
+  "msg.searchPlaceholder": "ابحث...",
+  "empty.noData": "لا توجد بيانات بعد",
+  "empty.noCountries": "لا توجد دول حتى الآن",
+  "empty.noCustomers": "لا يوجد عملاء حتى الآن",
+  "actions.addFirst": "أضف أول عنصر",
+  "actions.addFirstCountry": "أضف أول دولة",
+  "actions.addFirstCustomer": "أضف أول عميل",
+  "home.welcome": "مرحباً بك في فاتورة",
+  "home.description": "تطبيق بسيط للفواتير وإدارة العملاء والمنتجات",
+  "invoice.selectCustomer": "اختر العميل",
+  "invoice.selectItem": "اختر المنتج",
+  "invoice.addLine": "إضافة سطر",
+  "invoice.saveInvoice": "حفظ الفاتورة"
+  ,"invoice.details": "تفاصيل الفاتورة"
+  ,"invoice.lineItems": "عناصر الفاتورة"
+  ,"invoice.title": "الفاتورة"
+  ,"invoice.customer": "العميل"
+  ,"invoice.date": "التاريخ"
+  ,"invoice.remarks": "ملاحظات"
+  ,"invoice.addProduct": "إضافة منتج"
+  ,"invoice.item": "المنتج"
+  ,"invoice.price": "السعر"
+  ,"invoice.qty": "الكمية"
+  ,"invoice.vat": "ضريبة القيمة المضافة %"
+  ,"invoice.total": "الإجمالي"
+  ,"invoice.subtotal": "المجموع الفرعي"
+  ,"invoice.totalVat": "إجمالي الضريبة"
+  ,"invoice.grandTotal": "الإجمالي الكلي"
+  ,"currency.code": "ر.س"
+  ,"currency.word": "ريال"
 }

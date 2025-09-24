@@ -1,5 +1,5 @@
 {
-  "app.title": "Sales Mini App",
+  "app.title": "Fatora",
   "nav.home": "Home",
   "nav.countries": "Countries",
   "nav.customers": "Customers",
@@ -49,10 +49,27 @@
   "actions.addFirst": "Add first item",
   "actions.addFirstCountry": "Add first country",
   "actions.addFirstCustomer": "Add first customer",
-  "home.welcome": "Welcome to Sales Mini App",
-  "home.description": "A simple sales management application with countries, customers, and invoice management.",
+  "home.welcome": "Welcome to Fatora",
+  "home.description": "A simple invoicing app with countries, customers, and invoice management.",
   "invoice.selectCustomer": "Select Customer",
   "invoice.selectItem": "Select Item",
   "invoice.addLine": "Add Line Item",
   "invoice.saveInvoice": "Save Invoice"
+  ,"invoice.title": "Invoice"
+  ,"invoice.details": "Invoice Details"
+  ,"invoice.customer": "Customer"
+  ,"invoice.date": "Date"
+  ,"invoice.remarks": "Remarks"
+  ,"invoice.lineItems": "Line Items"
+  ,"invoice.addProduct": "Add Product"
+  ,"invoice.item": "Item"
+  ,"invoice.price": "Price"
+  ,"invoice.qty": "Quantity"
+  ,"invoice.vat": "VAT %"
+  ,"invoice.total": "Total"
+  ,"invoice.subtotal": "Subtotal"
+  ,"invoice.totalVat": "Total VAT"
+  ,"invoice.grandTotal": "Grand Total"
+  ,"currency.code": "SAR"
+  ,"currency.word": "SAR"
 }

@@ -8,7 +8,7 @@ interface DataVersion {
 }
 
 const currentDataVersion = 1;
-const dataVersionKey = 'salesApp:dataVersion';
+const dataVersionKey = 'fatora:dataVersion';
 
 // In-memory arrays
 let countries: Country[] = [...mockCountries];
@@ -18,13 +18,13 @@ let invoices: Invoice[] = [];
 
 // storage keys
 const storageKeys = {
-  countries: 'sales-mini-countries',
-  customers: 'sales-mini-customers',
-  items: 'sales-mini-items',
-  invoices: 'sales-mini-invoices',
+  countries: 'fatora-countries',
+  customers: 'fatora-customers',
+  items: 'fatora-items',
+  invoices: 'fatora-invoices',
 };
 
-// Migration system
+// Applies data migrations when storage version changes (placeholder for future updates)
 const migrateData = (data: any, fromVersion: number): any => {
   // can add data updates here if needed
   if (fromVersion < 1) {
@@ -34,7 +34,7 @@ const migrateData = (data: any, fromVersion: number): any => {
   return data;
 };
 
-// Gets the current data version from storage.
+// Reads current data version from localStorage
 const getDataVersion = (): DataVersion => {
   try {
     const stored = localStorage.getItem(dataVersionKey);
@@ -47,7 +47,7 @@ const getDataVersion = (): DataVersion => {
   return { version: 0, lastUpdated: new Date().toISOString() };
 };
 
-// Saves the current data version to storage.
+// Writes current data version to localStorage
 const setDataVersion = (version: DataVersion): void => {
   try {
     localStorage.setItem(dataVersionKey, JSON.stringify(version));
@@ -57,7 +57,7 @@ const setDataVersion = (version: DataVersion): void => {
 };
 
 // Load from localStorage on initialization with migration
-// Loads data from localStorage with migration support.
+// Loads entities from localStorage and migrates if needed
 const loadFromStorage = () => {
   const currentVersion = getDataVersion();
   
@@ -99,7 +99,7 @@ const loadFromStorage = () => {
 };
 
 // save data to storage
-// Saves data to localStorage.
+// Persists the given list to localStorage under its key
 const saveToStorage = (key: keyof typeof storageKeys, data: any) => {
   try {
     localStorage.setItem(storageKeys[key], JSON.stringify(data));
@@ -108,11 +108,11 @@ const saveToStorage = (key: keyof typeof storageKeys, data: any) => {
   }
 };
 
-// start the store
+// Initialize store by loading persisted data
 loadFromStorage();
 
 // calculate totals
-// Computes totals for a single invoice line item.
+// Computes totals for a single invoice line
 export const computeLine = (line: InvoiceLine): LineTotals => {
   const lineTotal = line.price * line.qty;
   const vat = lineTotal * (line.vatPercent / 100);
@@ -125,7 +125,7 @@ export const computeLine = (line: InvoiceLine): LineTotals => {
   };
 };
 
-// Computes total amounts for the entire invoice.
+// Computes invoice totals across all lines
 export const computeInvoice = (invoice: { lines: InvoiceLine[] }): InvoiceTotals => {
   let subtotal = 0;
   let totalVat = 0;
@@ -149,10 +149,11 @@ export const computeInvoice = (invoice: { lines: InvoiceLine[] }): InvoiceTotals
   };
 };
 
-// countries operations
 export const listCountries = (): Country[] => countries;
 
-// Creates a new country and saves it to storage.
+// We do not transform country names; UI shows whatever user entered
+
+// Creates a country and persists it
 export const createCountry = (countryData: { code: string; name: string }): Country => {
   const country: Country = {
     id: makeId(),
@@ -164,7 +165,7 @@ export const createCountry = (countryData: { code: string; name: string }): Coun
   return country;
 };
 
-// Updates an existing country record.
+// Updates an existing country
 export const updateCountry = (id: string, countryData: { code?: string; name?: string }): Country | null => {
   let foundIndex = -1;
   for (let countryIndex = 0; countryIndex < countries.length; countryIndex++) {
@@ -193,6 +194,7 @@ export const updateCountry = (id: string, countryData: { code?: string; name?: s
   return newCountry;
 };
 
+// Deletes a country by id
 export const deleteCountry = (id: string): boolean => {
   let foundIndex = -1;
   for (let countryIndex = 0; countryIndex < countries.length; countryIndex++) {
@@ -217,10 +219,11 @@ export const deleteCountry = (id: string): boolean => {
   return true;
 };
 
-// customers operations
 export const listCustomers = (): Customer[] => customers;
 
-// Creates a new customer and saves it to storage.
+// We do not transform customer names; UI shows whatever user entered
+
+// Creates a new customer and persists it
 export const createCustomer = (customerData: { name: string; mobile: string; email: string }): Customer => {
   const customer: Customer = {
     id: makeId(),
@@ -233,7 +236,7 @@ export const createCustomer = (customerData: { name: string; mobile: string; ema
   return customer;
 };
 
-// Updates an existing customer record.
+// Updates an existing customer
 export const updateCustomer = (id: string, customerData: { name?: string; mobile?: string; email?: string }): Customer | null => {
   let foundIndex = -1;
   for (let customerIndex = 0; customerIndex < customers.length; customerIndex++) {
@@ -265,6 +268,7 @@ export const updateCustomer = (id: string, customerData: { name?: string; mobile
   return newCustomer;
 };
 
+// Deletes a customer by id
 export const deleteCustomer = (id: string): boolean => {
   let foundIndex = -1;
   for (let customerIndex = 0; customerIndex < customers.length; customerIndex++) {
@@ -289,13 +293,13 @@ export const deleteCustomer = (id: string): boolean => {
   return true;
 };
 
-// Items
 export const listItems = (): Item[] => items;
 
-// invoices operations
+// We do not transform item names; UI shows whatever user entered
+
 export const listInvoices = (): Invoice[] => invoices;
 
-// Creates a new invoice and saves it to storage.
+// Creates an invoice, computes totals, then persists it
 export const createInvoice = (invoiceData: { date: string; customerId: string; remarks?: string; lines: InvoiceLine[] }): Invoice => {
   const totals = computeInvoice(invoiceData);
   const invoice: Invoice = {
@@ -314,7 +318,7 @@ export const createInvoice = (invoiceData: { date: string; customerId: string; r
   return invoice;
 };
 
-// Gets an invoice by its ID.
+// Returns invoice by id, or null if not found
 export const getInvoiceById = (id: string): Invoice | null => {
   for (let invoiceIndex = 0; invoiceIndex < invoices.length; invoiceIndex++) {
     if (invoices[invoiceIndex].id === id) {

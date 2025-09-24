@@ -27,7 +27,7 @@ interface EditDialogProps {
   children: React.ReactNode;
 }
 
-// Renders a dialog form with validation and save/cancel actions.
+// Generic dialog for create/edit forms with simple validation
 export const EditDialog: React.FC<EditDialogProps> = (props) => {
   const open = props.open;
   const title = props.title;
@@ -47,7 +47,7 @@ export const EditDialog: React.FC<EditDialogProps> = (props) => {
     }
   }, [open, initialValues]);
 
-  // Validates form data and saves it on success.
+  // Validates (if provided) then calls onSave with form values
   const handleSave = () => {
     if (validate) {
       const validationErrors = validate(values);
@@ -60,14 +60,14 @@ export const EditDialog: React.FC<EditDialogProps> = (props) => {
     onSave(values);
   };
 
-  // Closes the dialog and resets form values.
+  // Resets state and closes the dialog
   const handleClose = () => {
     setValues(initialValues);
     setErrors({});
     onClose();
   };
 
-  // Updates field value and clears its error message.
+  // Updates a single field and clears its error if any
   const handleFieldChange = (fieldName: string, value: string) => {
     const newValues = Object.assign({}, values);
     newValues[fieldName] = value;
@@ -80,7 +80,7 @@ export const EditDialog: React.FC<EditDialogProps> = (props) => {
     }
   };
 
-  // Fills form inputs with current values and wires up change handlers.
+  // Clones children inputs injecting value/onChange/error props
   const renderChildren = () => {
     const childList = React.Children.toArray(children);
     const result = [];
