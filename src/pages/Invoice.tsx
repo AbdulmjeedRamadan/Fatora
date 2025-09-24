@@ -24,10 +24,12 @@ import {
 import { Add, Delete } from '@mui/icons-material';
 import { Customer, Item, InvoiceLine } from '../types/models';
 import { listCustomers, listItems, createInvoice, computeLine } from '../services/store';
-import { t } from '../i18n/i18n';
+import { useTranslate } from '../i18n/i18n';
 
+// Renders the invoice creation page with line items and customer selection.
 export const Invoice: React.FC = () => {
   const navigate = useNavigate();
+  const translate = useTranslate();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -45,36 +47,101 @@ export const Invoice: React.FC = () => {
     setItems(listItems());
   }, []);
 
+  // Adds a new line item to the invoice.
   const addLine = () => {
-    setLines([...lines, { itemId: '', price: 0, qty: 1, vatPercent: 15 }]);
+    const newLine = { itemId: '', price: 0, qty: 1, vatPercent: 15 };
+    const updatedLines = lines.slice();
+    updatedLines.push(newLine);
+    setLines(updatedLines);
   };
 
+  // Removes a line item from the invoice.
   const removeLine = (index: number) => {
-    setLines(lines.filter((_, i) => i !== index));
+    const updatedLines = [];
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      if (lineIndex !== index) {
+        updatedLines.push(lines[lineIndex]);
+      }
+    }
+    setLines(updatedLines);
   };
 
-  const updateLine = (index: number, field: keyof InvoiceLine, value: any) => {
-    const newLines = [...lines];
-    newLines[index] = { ...newLines[index], [field]: value };
+  // Updates a specific field in the invoice line item.
+  const updateLine = (index: number, field: string, value: any) => {
+    const newLines = lines.slice();
+    const currentLine = newLines[index];
+    const updatedLine = Object.assign({}, currentLine);
+    if (field === 'itemId') {
+      updatedLine.itemId = value;
+    } else if (field === 'price') {
+      updatedLine.price = value;
+    } else if (field === 'qty') {
+      updatedLine.qty = value;
+    } else if (field === 'vatPercent') {
+      updatedLine.vatPercent = value;
+    }
+    newLines[index] = updatedLine;
     
-    // Auto-fill price when item is selected
     if (field === 'itemId' && value) {
-      const item = items.find(i => i.id === value);
-      if (item) {
-        newLines[index].price = item.price;
+      let foundItem = null;
+      for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+        if (items[itemIndex].id === value) {
+          foundItem = items[itemIndex];
+          break;
+        }
+      }
+      
+      if (foundItem) {
+        newLines[index].price = foundItem.price;
+        if (foundItem.defaultVatPercent !== undefined) {
+          newLines[index].vatPercent = foundItem.defaultVatPercent;
+        }
       }
     }
     
     setLines(newLines);
   };
 
+  // Checks if the invoice can be saved based on required fields.
   const canSave = () => {
-    return selectedCustomer && lines.length > 0 && lines.every(line => line.itemId && line.qty > 0);
+    if (!selectedCustomer) {
+      return false;
+    }
+    
+    if (lines.length === 0) {
+      return false;
+    }
+    
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const line = lines[lineIndex];
+      if (!line.itemId || line.qty <= 0 || line.vatPercent < 0 || line.vatPercent > 100) {
+        return false;
+      }
+    }
+    
+    return true;
   };
 
+  // Saves the invoice and navigates to print page on success.
   const handleSave = () => {
-    if (!canSave()) {
-      showSnackbar(t('validation.noItems'), 'error');
+    if (!selectedCustomer) {
+      showSnackbar(translate('validation.selectCustomer'), 'error');
+      return;
+    }
+    if (lines.length === 0) {
+      showSnackbar(translate('validation.noItems'), 'error');
+      return;
+    }
+    if (lines.some(line => !line.itemId)) {
+      showSnackbar(translate('validation.selectItems'), 'error');
+      return;
+    }
+    if (lines.some(line => line.qty <= 0)) {
+      showSnackbar(translate('validation.qtyPositive'), 'error');
+      return;
+    }
+    if (lines.some(line => line.vatPercent < 0 || line.vatPercent > 100)) {
+      showSnackbar(translate('validation.vatRange'), 'error');
       return;
     }
 
@@ -86,67 +153,76 @@ export const Invoice: React.FC = () => {
         lines,
       });
 
-      showSnackbar(t('msg.saved'), 'success');
+      showSnackbar(translate('msg.saved'), 'success');
       navigate(`/print-a4/${invoice.id}`);
     } catch (error) {
-      showSnackbar(t('msg.error'), 'error');
+      showSnackbar(translate('msg.error'), 'error');
     }
   };
 
+  // Shows success or error message in the snackbar.
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity });
   };
 
+  // Computes invoice totals from all line items.
   const getTotals = () => {
-    if (lines.length === 0) return { subtotal: 0, totalVat: 0, grandTotal: 0 };
+    if (lines.length === 0) {
+      return { subtotal: 0, totalVat: 0, grandTotal: 0 };
+    }
     
     let subtotal = 0;
     let totalVat = 0;
     
-    lines.forEach(line => {
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      const line = lines[lineIndex];
       if (line.itemId && line.qty > 0) {
         const totals = computeLine(line);
         subtotal += totals.line;
         totalVat += totals.vat;
       }
-    });
+    }
+    
+    const roundedSubtotal = Math.round(subtotal * 100) / 100;
+    const roundedTotalVat = Math.round(totalVat * 100) / 100;
+    const grandTotal = roundedSubtotal + roundedTotalVat;
     
     return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      totalVat: Math.round(totalVat * 100) / 100,
-      grandTotal: Math.round((subtotal + totalVat) * 100) / 100,
+      subtotal: roundedSubtotal,
+      totalVat: roundedTotalVat,
+      grandTotal: grandTotal,
     };
   };
 
   const totals = getTotals();
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        {t('nav.invoice')}
+    <Container maxWidth="lg" sx={{ paddingTop: 4, paddingBottom: 4 }}>
+      <Typography variant="h4" component="h1" marginBottom={2}>
+        {translate('nav.invoice')}
       </Typography>
 
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h6" gutterBottom>
+      <Paper sx={{ padding: 3, marginBottom: 3 }}>
+        <Typography variant="h6" marginBottom={2}>
           Invoice Details
         </Typography>
         
-        <Box display="flex" gap={2} mb={2}>
+        <Box display="flex" gap={2} marginBottom={2}>
           <TextField
-            label={t('labels.date')}
+            label={translate('labels.date')}
             type="date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(event) => setDate(event.target.value)}
             InputLabelProps={{ shrink: true }}
             sx={{ minWidth: 150 }}
           />
           
           <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel>{t('labels.customer')}</InputLabel>
+            <InputLabel>{translate('labels.customer')}</InputLabel>
             <Select
               value={selectedCustomer}
-              onChange={(e) => setSelectedCustomer(e.target.value)}
-              label={t('labels.customer')}
+              onChange={(event) => setSelectedCustomer(event.target.value)}
+              label={translate('labels.customer')}
             >
               {customers.map((customer) => (
                 <MenuItem key={customer.id} value={customer.id}>
@@ -158,17 +234,17 @@ export const Invoice: React.FC = () => {
         </Box>
         
         <TextField
-          label={t('labels.remarks')}
+          label={translate('labels.remarks')}
           value={remarks}
-          onChange={(e) => setRemarks(e.target.value)}
+          onChange={(event) => setRemarks(event.target.value)}
           fullWidth
           multiline
           rows={2}
         />
       </Paper>
 
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Paper sx={{ padding: 3, marginBottom: 3 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" marginBottom={2}>
           <Typography variant="h6">
             Line Items
           </Typography>
@@ -177,23 +253,23 @@ export const Invoice: React.FC = () => {
             startIcon={<Add />}
             onClick={addLine}
           >
-            {t('invoice.addLine')}
+            {translate('invoice.addLine')}
           </Button>
         </Box>
 
         {lines.length === 0 ? (
-          <Typography color="text.secondary" textAlign="center" py={4}>
-            {t('validation.noItems')}
+          <Typography color="text.secondary" textAlign="center" paddingTop={4} paddingBottom={4}>
+            {translate('validation.noItems')}
           </Typography>
         ) : (
           <TableContainer>
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>{t('labels.item')}</TableCell>
-                  <TableCell>{t('labels.price')}</TableCell>
-                  <TableCell>{t('labels.qty')}</TableCell>
-                  <TableCell>{t('labels.vat')}</TableCell>
+                  <TableCell>{translate('labels.item')}</TableCell>
+                  <TableCell>{translate('labels.price')}</TableCell>
+                  <TableCell>{translate('labels.qty')}</TableCell>
+                  <TableCell>{translate('labels.vat')}</TableCell>
                   <TableCell>Line Total</TableCell>
                   <TableCell width={50}></TableCell>
                 </TableRow>
@@ -208,7 +284,7 @@ export const Invoice: React.FC = () => {
                         <FormControl fullWidth size="small">
                           <Select
                             value={line.itemId}
-                            onChange={(e) => updateLine(index, 'itemId', e.target.value)}
+                            onChange={(event) => updateLine(index, 'itemId', event.target.value)}
                           >
                             {items.map((item) => (
                               <MenuItem key={item.id} value={item.id}>
@@ -222,7 +298,7 @@ export const Invoice: React.FC = () => {
                         <TextField
                           type="number"
                           value={line.price}
-                          onChange={(e) => updateLine(index, 'price', parseFloat(e.target.value) || 0)}
+                          onChange={(event) => updateLine(index, 'price', parseFloat(event.target.value) || 0)}
                           size="small"
                           inputProps={{ step: 0.01 }}
                         />
@@ -231,22 +307,22 @@ export const Invoice: React.FC = () => {
                         <TextField
                           type="number"
                           value={line.qty}
-                          onChange={(e) => updateLine(index, 'qty', parseFloat(e.target.value) || 0)}
+                          onChange={(event) => updateLine(index, 'qty', parseInt(event.target.value) || 0)}
                           size="small"
-                          inputProps={{ min: 0, step: 0.01 }}
+                          inputProps={{ min: 1, step: 1 }}
                         />
                       </TableCell>
                       <TableCell>
                         <TextField
                           type="number"
                           value={line.vatPercent}
-                          onChange={(e) => updateLine(index, 'vatPercent', parseFloat(e.target.value) || 0)}
+                          onChange={(event) => updateLine(index, 'vatPercent', parseFloat(event.target.value) || 0)}
                           size="small"
                           inputProps={{ min: 0, max: 100, step: 0.01 }}
                         />
                       </TableCell>
                       <TableCell>
-                        ${lineTotals.grand.toFixed(2)}
+{lineTotals.grand.toFixed(2)} ريال
                       </TableCell>
                       <TableCell>
                         <IconButton
@@ -266,20 +342,20 @@ export const Invoice: React.FC = () => {
         )}
       </Paper>
 
-      <Paper sx={{ p: 3, mb: 3 }}>
+      <Paper sx={{ padding: 3, marginBottom: 3 }}>
         <Box display="flex" justifyContent="flex-end">
           <Box sx={{ minWidth: 200 }}>
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>{t('labels.subtotal')}:</Typography>
-              <Typography>${totals.subtotal.toFixed(2)}</Typography>
+            <Box display="flex" justifyContent="space-between" marginBottom={1}>
+              <Typography>{translate('labels.subtotal')}:</Typography>
+              <Typography>{totals.subtotal.toFixed(2)} ريال</Typography>
             </Box>
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>{t('labels.totalVat')}:</Typography>
-              <Typography>${totals.totalVat.toFixed(2)}</Typography>
+            <Box display="flex" justifyContent="space-between" marginBottom={1}>
+              <Typography>{translate('labels.totalVat')}:</Typography>
+              <Typography>{totals.totalVat.toFixed(2)} ريال</Typography>
             </Box>
             <Box display="flex" justifyContent="space-between" borderTop={1} pt={1}>
-              <Typography variant="h6">{t('labels.grandTotal')}:</Typography>
-              <Typography variant="h6">${totals.grandTotal.toFixed(2)}</Typography>
+              <Typography variant="h6">{translate('labels.grandTotal')}:</Typography>
+              <Typography variant="h6">{totals.grandTotal.toFixed(2)} ريال</Typography>
             </Box>
           </Box>
         </Box>
@@ -292,14 +368,14 @@ export const Invoice: React.FC = () => {
           onClick={handleSave}
           disabled={!canSave()}
         >
-          {t('invoice.saveInvoice')}
+          {translate('invoice.saveInvoice')}
         </Button>
       </Box>
 
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}
-        onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+        onClose={() => setSnackbar(previousState => ({ ...previousState, open: false }))}
       >
         <Alert severity={snackbar.severity}>
           {snackbar.message}

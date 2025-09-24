@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   Table,
   TableBody,
@@ -14,9 +14,9 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { Edit, Delete, Search } from '@mui/icons-material';
-import { t } from '../i18n/i18n';
+import { useTranslate } from '../i18n/i18n';
 
-interface Column {
+interface Column { 
   key: string;
   title: string;
   render?: (row: any) => React.ReactNode;
@@ -31,32 +31,129 @@ interface DataTableProps {
   onSearchChange: (query: string) => void;
 }
 
-export const DataTable: React.FC<DataTableProps> = ({
-  columns,
-  rows,
-  onEdit,
-  onDelete,
-  searchQuery,
-  onSearchChange,
-}) => {
-  const filteredRows = useMemo(() => {
-    if (!searchQuery.trim()) return rows;
-    
-    return rows.filter(row =>
-      columns.some(column => {
-        const value = row[column.key];
-        return value && value.toString().toLowerCase().includes(searchQuery.toLowerCase());
-      })
-    );
-  }, [rows, searchQuery, columns]);
+// Displays a table containing data with options to search, edit, and remove entries.
+export const DataTable: React.FC<DataTableProps> = (props) => {
+  const columns = props.columns;
+  const rows = props.rows;
+  const onEdit = props.onEdit;
+  const onDelete = props.onDelete;
+  const searchQuery = props.searchQuery;
+  const onSearchChange = props.onSearchChange;
+  const translate = useTranslate();
 
+  // Filters the rows of the table according to the search query.
+  const filterRows = () => {
+    if (!searchQuery) {
+      return rows;
+    }
+       
+     const filtered = [];
+    for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+      const row = rows[rowIndex];
+      let found = false;
+      for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+        const column = columns[columnIndex];
+        const value = row[column.key];
+        if (value) {
+          const valueStr = value.toString().toLowerCase();
+          const queryLower = searchQuery.toLowerCase();
+          if (valueStr.includes(queryLower)) {
+            found = true;
+            break;
+          }
+        }
+      }
+            if (found) {
+              filtered.push(row);
+      }
+    }
+
+    return filtered;
+  };
+
+  const filteredRows = filterRows();
+
+  // Constructs the rows of the table based on the filtered data.
+
+  const renderTableRows = () => {
+    if (filteredRows.length === 0) {
+      return (
+        <TableRow>
+          <TableCell colSpan={columns.length + 2} align="center">
+            <Typography variant="body2" color="text.secondary">
+              {translate('msg.noData')}
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+    const tableRows = [];
+    for (let rowIndex = 0; rowIndex < filteredRows.length; rowIndex++) {
+      const row = filteredRows[rowIndex];
+      const rowKey = row.id || rowIndex;
+            
+      const cells = [];
+      for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+        const column = columns[columnIndex];
+        const cellContent = column.render ? column.render(row) : row[column.key];
+        cells.push(
+          <TableCell key={column.key}>
+            {cellContent}
+          </TableCell>
+        );
+      }
+
+      tableRows.push(
+        <TableRow key={rowKey}>
+          {cells}
+          <TableCell align="center">
+            <IconButton
+              size="small"
+              onClick={() => onEdit(row)}
+              color="primary"
+            >
+              <Edit />
+            </IconButton>
+          </TableCell>
+          <TableCell align="center">
+            <IconButton
+              size="small"
+              onClick={() => onDelete(row)}
+              color="error"
+            >
+              <Delete />
+            </IconButton>
+          </TableCell>
+        </TableRow>
+      );
+    }
+        return tableRows;
+  }; 
+
+ // Constructs the table headers with action buttons.
+  const renderTableHeaders = () => {
+    const headers = [];
+    for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+      const column = columns[columnIndex];
+      headers.push(
+        <TableCell key={column.key}>{column.title}</TableCell>
+      );
+    }
+    headers.push(
+      <TableCell align="center" key="edit">{translate('actions.edit')}</TableCell>
+    );
+    headers.push(
+      <TableCell align="center" key="delete">{translate('actions.delete')}</TableCell>
+    );
+    return headers;
+  };
   return (
     <Box>
       <TextField
         fullWidth
-        placeholder={t('msg.searchPlaceholder')}
+        placeholder={translate('msg.searchPlaceholder')}
         value={searchQuery}
-        onChange={(e) => onSearchChange(e.target.value)}
+        onChange={(event) => onSearchChange(event.target.value)}
         InputProps={{
           startAdornment: (
             <InputAdornment position="start">
@@ -64,58 +161,18 @@ export const DataTable: React.FC<DataTableProps> = ({
             </InputAdornment>
           ),
         }}
-        sx={{ mb: 2 }}
+        sx={{ marginBottom: 2 }}
       />
       
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
             <TableRow>
-              {columns.map((column) => (
-                <TableCell key={column.key}>{column.title}</TableCell>
-              ))}
-              <TableCell align="center">{t('actions.edit')}</TableCell>
-              <TableCell align="center">{t('actions.delete')}</TableCell>
+              {renderTableHeaders()}
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={columns.length + 2} align="center">
-                  <Typography variant="body2" color="text.secondary">
-                    {t('msg.noData')}
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredRows.map((row, index) => (
-                <TableRow key={row.id || index}>
-                  {columns.map((column) => (
-                    <TableCell key={column.key}>
-                      {column.render ? column.render(row) : row[column.key]}
-                    </TableCell>
-                  ))}
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => onEdit(row)}
-                      color="primary"
-                    >
-                      <Edit />
-                    </IconButton>
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      onClick={() => onDelete(row)}
-                      color="error"
-                    >
-                      <Delete />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
+            {renderTableRows()}
           </TableBody>
         </Table>
       </TableContainer>

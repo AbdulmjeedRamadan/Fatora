@@ -18,25 +18,21 @@ body {
 
 /* Print styles */
 @media print {
-  /* Hide navigation and buttons when printing */
-  .MuiAppBar-root,
-  button,
-  .MuiButton-root,
-  .MuiIconButton-root {
-    display: none !important;
-  }
-
-  /* A4 page setup */
   @page {
     size: A4;
-    margin: 1in;
+    margin: 15mm;
   }
-
-  body {
-    font-size: 12px;
-    line-height: 1.4;
+  
+  nav, .no-print, .MuiAppBar-root, button, .MuiButton-root, .MuiIconButton-root { 
+    display: none !important; 
+  }
+  
+  body { 
+    margin: 0;
+    font-size: 12pt; 
     color: #000;
     background: #fff;
+    overflow: hidden;
   }
 
   /* Ensure proper spacing for print */
@@ -80,6 +76,29 @@ body {
   .MuiBox-root {
     page-break-inside: avoid;
   }
+
+  /* Ensure single page layout */
+  .MuiPaper-root {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* RTL print support */
+  [dir="rtl"] .MuiTable-root {
+    direction: rtl;
+  }
+
+  [dir="rtl"] .MuiTableCell-root {
+    text-align: right;
+  }
+
+  [dir="rtl"] .MuiTableCell-root[align="right"] {
+    text-align: left;
+  }
+
+  [dir="rtl"] .MuiTableCell-root[align="left"] {
+    text-align: right;
+  }
 }
 
 /* RTL support */
@@ -87,6 +106,7 @@ body {
   text-align: right;
 }
 
+/* MUI Components RTL Support */
 [dir="rtl"] .MuiTable-root {
   direction: rtl;
 }
@@ -101,6 +121,73 @@ body {
 
 [dir="rtl"] .MuiTableCell-root[align="left"] {
   text-align: right;
+}
+
+/* Button and Icon RTL */
+[dir="rtl"] .MuiButton-startIcon {
+  margin-right: 0;
+  margin-left: 8px;
+}
+
+[dir="rtl"] .MuiButton-endIcon {
+  margin-left: 0;
+  margin-right: 8px;
+}
+
+/* Form Field RTL */
+[dir="rtl"] .MuiTextField-root .MuiInputLabel-root {
+  right: 0;
+  left: auto;
+  transform-origin: top right;
+}
+
+[dir="rtl"] .MuiTextField-root .MuiInputLabel-shrink {
+  transform: translate(-14px, -9px) scale(0.75);
+}
+
+[dir="rtl"] .MuiTextField-root .MuiInputBase-input {
+  text-align: right;
+}
+
+/* Dialog RTL */
+[dir="rtl"] .MuiDialog-paper {
+  direction: rtl;
+}
+
+[dir="rtl"] .MuiDialogTitle-root {
+  text-align: right;
+}
+
+[dir="rtl"] .MuiDialogActions-root {
+  flex-direction: row-reverse;
+}
+
+/* AppBar RTL */
+[dir="rtl"] .MuiAppBar-root .MuiToolbar-root {
+  flex-direction: row-reverse;
+}
+
+/* Container RTL */
+[dir="rtl"] .MuiContainer-root {
+  direction: rtl;
+}
+
+/* Paper RTL */
+[dir="rtl"] .MuiPaper-root {
+  direction: rtl;
+}
+
+/* Typography RTL */
+[dir="rtl"] .MuiTypography-root {
+  text-align: right;
+}
+
+[dir="rtl"] .MuiTypography-alignLeft {
+  text-align: right;
+}
+
+[dir="rtl"] .MuiTypography-alignRight {
+  text-align: left;
 }
 
 /* Custom spacing utilities */

@@ -1,33 +1,92 @@
 import { Lang } from '../types/models';
 import enTranslations from './en.json';
 import arTranslations from './ar.json';
+import { useSyncExternalStore } from 'react';
 
-const translations = {
-  en: enTranslations,
-  ar: arTranslations,
-};
+const langKey = 'sales-mini-language';
 
-const STORAGE_KEY = 'sales-mini-language';
+const storedLang = localStorage.getItem(langKey) as Lang;
+let currentLang: Lang = 'en';
+if (storedLang === 'en' || storedLang === 'ar') {
+  currentLang = storedLang;
+}
 
+const translations = { en: enTranslations, ar: arTranslations };
+
+const subscribers = new Set<() => void>();
+
+// Gets the current language setting.
 export const getLang = (): Lang => {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return (stored as Lang) || 'en';
+  return currentLang;
 };
 
-export const setLang = (lang: Lang): void => {
-  localStorage.setItem(STORAGE_KEY, lang);
+// Updates the language and notifies all subscribers.
+export const setLang = (lang: Lang) => {
+  if (currentLang === lang) {
+    return;
+  }
+  
+  currentLang = lang;
+  localStorage.setItem(langKey, lang);
   document.documentElement.dir = dir();
+  document.documentElement.lang = lang;
+  
+  const subscribersArray = Array.from(subscribers);
+  for (let subscriberIndex = 0; subscriberIndex < subscribersArray.length; subscriberIndex++) {
+    subscribersArray[subscriberIndex]();
+  }
 };
 
-export const t = (key: string): string => {
-  const currentLang = getLang();
-  const translation = translations[currentLang][key as keyof typeof translations[typeof currentLang]];
-  return translation || key;
+// Gets the translated text for the given key.
+export const translate = (key: string): string => {
+  const table = translations[currentLang] as any;
+  if (table[key]) {
+    return table[key];
+  } else {
+    return key;
+  }
 };
 
+// Hook that returns a translation function with auto-updates.
+export const useTranslate = () => {
+  const lang = useSyncExternalStore(
+    (callback) => { 
+      subscribers.add(callback); 
+      return () => subscribers.delete(callback); 
+    },
+    () => currentLang,
+    () => currentLang
+  );
+  
+  return (key: string): string => {
+    const table = translations[lang] as any;
+    if (table[key]) {
+      return table[key];
+    } else {
+      return key;
+    }
+  };
+};
+
+// Returns text direction based on current language.
 export const dir = (): 'ltr' | 'rtl' => {
-  return getLang() === 'ar' ? 'rtl' : 'ltr';
+  if (currentLang === 'ar') {
+    return 'rtl';
+  } else {
+    return 'ltr';
+  }
 };
 
-// Initialize document direction
+export const useLang = () => {
+  return useSyncExternalStore(
+    (callback) => { 
+      subscribers.add(callback); 
+      return () => subscribers.delete(callback); 
+    },
+    () => currentLang,
+    () => currentLang
+  );
+};
+
 document.documentElement.dir = dir();
+document.documentElement.lang = currentLang;

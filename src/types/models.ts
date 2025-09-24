@@ -13,8 +13,10 @@ export interface Customer {
 
 export interface Item {
   id: string;
+  code: string;
   name: string;
   price: number;
+  defaultVatPercent?: number;
 }
 
 export interface InvoiceLine {

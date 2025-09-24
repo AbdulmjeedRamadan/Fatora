@@ -1,63 +1,121 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Button,
-  Box,
-  IconButton,
-} from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Box, IconButton } from '@mui/material';
 import { Language } from '@mui/icons-material';
-import { t, getLang, setLang } from '../i18n/i18n';
-import { Lang } from '../types/models';
+import { useTranslate, useLang, setLang, dir } from '../i18n/i18n';
 
-export const Navbar: React.FC = () => {
+interface NavItem {
+  key: string;
+  path: string;
+  label: string;
+}
+
+// Renders the main navigation bar with page links and language toggle.
+const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const currentLang = getLang();
+  const lang = useLang();
+  const translate = useTranslate();
 
-  const handleLanguageToggle = () => {
-    const newLang: Lang = currentLang === 'en' ? 'ar' : 'en';
-    setLang(newLang);
+  // Switches between Arabic and English languages.
+  const toggleLanguage = () => {
+    if (lang === 'en') {
+      setLang('ar');
+    } else {
+      setLang('en');
+    }
   };
 
-  const navItems = [
-    { key: 'home', path: '/', label: t('nav.home') },
-    { key: 'countries', path: '/countries', label: t('nav.countries') },
-    { key: 'customers', path: '/customers', label: t('nav.customers') },
-    { key: 'invoice', path: '/invoice', label: t('nav.invoice') },
-  ];
+  // Creates the navigation menu items.
+  const createNavItems = () => {
+    const items: NavItem[] = [];
+    items.push({ key: 'home', path: '/', label: translate('nav.home') });
+    items.push({ key: 'countries', path: '/countries', label: translate('nav.countries') });
+    items.push({ key: 'customers', path: '/customers', label: translate('nav.customers') });
+    items.push({ key: 'invoice', path: '/invoice', label: translate('nav.invoice') });
+    return items;
+  };
+
+  const navItems = createNavItems();
+  const currentDirection = dir();
+  const isRTL = currentDirection === 'rtl';
+
+  // Renders navigation buttons with active page highlighting.
+  const renderNavButtons = () => {
+    const buttons = [];
+    for (let itemIndex = 0; itemIndex < navItems.length; itemIndex++) {
+      const item = navItems[itemIndex];
+      const isActive = location.pathname === item.path;
+      let backgroundColor = 'transparent';
+      
+      if (isActive) {
+        backgroundColor = 'rgba(255,255,255,0.1)';
+      }
+
+      buttons.push(
+        <Button
+          key={item.key}
+          color="inherit"
+          onClick={() => navigate(item.path)}
+          sx={{
+            backgroundColor: backgroundColor,
+          }}
+        >
+          {item.label}
+        </Button>
+      );
+    }
+    return buttons;
+  };
+
+  const getLanguageButtonTitle = () => {
+    if (lang === 'en') {
+      return 'Switch to Arabic';
+    } else {
+      return 'Switch to English';
+    }
+  };
+
+  const getLanguageText = () => {
+    if (lang === 'en') {
+      return 'AR';
+    } else {
+      return 'EN';
+    }
+  };
 
   return (
-    <AppBar position="static">
-      <Toolbar>
-        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-          {t('app.title')}
+    <AppBar position="static" color="primary">
+      <Toolbar sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        direction: isRTL ? 'rtl' : 'ltr'
+      }}>
+        <Typography
+          variant="h6"
+          sx={{ cursor: 'pointer' }}
+          onClick={() => navigate('/')}
+        >
+          {translate('app.title')}
         </Typography>
-        
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {navItems.map((item) => (
-            <Button
-              key={item.key}
-              color="inherit"
-              onClick={() => navigate(item.path)}
-              sx={{
-                backgroundColor: location.pathname === item.path ? 'rgba(255,255,255,0.1)' : 'transparent',
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
-          
-          <IconButton
-            color="inherit"
-            onClick={handleLanguageToggle}
-            title={`Switch to ${currentLang === 'en' ? 'Arabic' : 'English'}`}
+
+        <Box sx={{ 
+          display: 'flex', 
+          gap: 1, 
+          alignItems: 'center',
+          direction: 'ltr'
+        }}>
+          {renderNavButtons()}
+
+          <IconButton 
+            color="inherit" 
+            onClick={toggleLanguage} 
+            title={getLanguageButtonTitle()}
           >
             <Language />
-            <Typography variant="caption" sx={{ ml: 0.5 }}>
-              {currentLang === 'en' ? 'AR' : 'EN'}
+            <Typography variant="caption" sx={{ marginLeft: 0.5 }}>
+              {getLanguageText()}
             </Typography>
           </IconButton>
         </Box>
@@ -65,3 +123,5 @@ export const Navbar: React.FC = () => {
     </AppBar>
   );
 };
+
+export default Navbar;

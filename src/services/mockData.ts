@@ -1,39 +1,63 @@
 import { Country, Customer, Item } from '../types/models';
 
-export const genId = (): string => {
+export const makeId = (): string => {
   return Math.random().toString(36).substr(2, 9);
 };
 
-let invoiceCounter = 1;
-export const nextInvoiceNo = (): string => {
-  const invoiceNo = `INV-${invoiceCounter.toString().padStart(4, '0')}`;
-  invoiceCounter++;
-  return invoiceNo;
+const invoiceKey = 'salesApp:lastInvoiceNo';
+
+const getLastNum = (): number => {
+  try {
+    const saved = localStorage.getItem(invoiceKey);
+    return saved ? parseInt(saved, 10) : 0;
+  } catch (err) {
+    console.log('Error reading invoice number:', err);
+    return 0;
+  }
+};
+
+const saveLastNumber = (number: number): void => {
+  try {
+    localStorage.setItem(invoiceKey, number.toString());
+  } catch (err) {
+    console.log('Error saving invoice number:', err);
+  }
+};
+
+export const getNextInvoiceNo = (): string => {
+  const lastNum = getLastNum();
+  const nextNum = lastNum + 1;
+  saveLastNumber(nextNum);
+  return `INV-${nextNum.toString().padStart(4, '0')}`;
 };
 
 export const mockCountries: Country[] = [
-  { id: genId(), code: 'US', name: 'United States' },
-  { id: genId(), code: 'CA', name: 'Canada' },
-  { id: genId(), code: 'UK', name: 'United Kingdom' },
+  { id: makeId(), code: 'SA', name: 'السعودية' },
+  { id: makeId(), code: 'AE', name: 'الإمارات' },
+  { id: makeId(), code: 'KW', name: 'الكويت' },
+  { id: makeId(), code: 'QA', name: 'قطر' },
+  { id: makeId(), code: 'BH', name: 'البحرين' },
+  { id: makeId(), code: 'OM', name: 'عُمان' },
 ];
 
 export const mockCustomers: Customer[] = [
-  { id: genId(), name: 'John Smith', mobile: '+1-555-0123', email: 'john@example.com' },
-  { id: genId(), name: 'Sarah Johnson', mobile: '+1-555-0124', email: 'sarah@example.com' },
-  { id: genId(), name: 'Mike Wilson', mobile: '+1-555-0125', email: 'mike@example.com' },
-  { id: genId(), name: 'Emily Davis', mobile: '+1-555-0126', email: 'emily@example.com' },
-  { id: genId(), name: 'David Brown', mobile: '+1-555-0127', email: 'david@example.com' },
+  { id: makeId(), name: 'أحمد محمد', mobile: '0501234567', email: 'ahmed@gmail.com' },
+  { id: makeId(), name: 'فاطمة علي', mobile: '0509876543', email: 'fatima@hotmail.com' },
+  { id: makeId(), name: 'عبدالله خالد', mobile: '0555667788', email: 'abdullah@yahoo.com' },
+  { id: makeId(), name: 'نور سعد', mobile: '0567891234', email: 'noor@gmail.com' },
+  { id: makeId(), name: 'محمد عبدالعزيز', mobile: '0544332211', email: 'mohammed@hotmail.com' },
+  { id: makeId(), name: 'سارة أحمد', mobile: '0512345678', email: 'sarah@gmail.com' },
 ];
 
 export const mockItems: Item[] = [
-  { id: genId(), name: 'Laptop Computer', price: 999.99 },
-  { id: genId(), name: 'Wireless Mouse', price: 29.99 },
-  { id: genId(), name: 'USB Cable', price: 12.99 },
-  { id: genId(), name: 'Monitor 24"', price: 299.99 },
-  { id: genId(), name: 'Keyboard', price: 79.99 },
-  { id: genId(), name: 'Webcam', price: 89.99 },
-  { id: genId(), name: 'Headphones', price: 149.99 },
-  { id: genId(), name: 'Tablet', price: 399.99 },
-  { id: genId(), name: 'Smartphone', price: 699.99 },
-  { id: genId(), name: 'Power Bank', price: 49.99 },
+  { id: makeId(), code: 'LAP001', name: 'لابتوب', price: 2500.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'MOU001', name: 'ماوس لاسلكي', price: 85.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'USB001', name: 'كيبل USB', price: 25.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'MON001', name: 'شاشة 24 انش', price: 650.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'KEY001', name: 'كيبورد', price: 120.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'WEB001', name: 'كاميرا ويب', price: 180.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'HEA001', name: 'سماعات', price: 250.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'TAB001', name: 'تابلت', price: 800.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'PHO001', name: 'جوال ذكي', price: 1500.00, defaultVatPercent: 15 },
+  { id: makeId(), code: 'POW001', name: 'باور بانك', price: 95.00, defaultVatPercent: 15 },
 ];

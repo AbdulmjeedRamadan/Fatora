@@ -17,11 +17,14 @@ import {
 import { Print, ArrowBack } from '@mui/icons-material';
 import { Invoice, Customer, Item } from '../types/models';
 import { getInvoiceById, listCustomers, listItems, computeLine } from '../services/store';
-import { t } from '../i18n/i18n';
+import { useTranslate } from '../i18n/i18n';
 
+// Renders the invoice print page with customer and item details.
 export const PrintA4: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params.id;
   const navigate = useNavigate();
+  const translate = useTranslate();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -42,24 +45,32 @@ export const PrintA4: React.FC = () => {
     setInvoice(invoiceData);
     
     const customers = listCustomers();
-    const customerData = customers.find(c => c.id === invoiceData.customerId);
-    setCustomer(customerData || null);
+    let foundCustomer = null;
+    for (let customerIndex = 0; customerIndex < customers.length; customerIndex++) {
+      if (customers[customerIndex].id === invoiceData.customerId) {
+        foundCustomer = customers[customerIndex];
+        break;
+      }
+    }
+    setCustomer(foundCustomer);
     
     setItems(listItems());
     setLoading(false);
   }, [id, navigate]);
 
+  // Triggers the browser print dialog.
   const handlePrint = () => {
     window.print();
   };
 
+  // Navigates back to the invoice creation page.
   const handleBack = () => {
     navigate('/invoice');
   };
 
   if (loading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="lg" sx={{ paddingTop: 4, paddingBottom: 4 }}>
         <Typography>Loading...</Typography>
       </Container>
     );
@@ -67,30 +78,30 @@ export const PrintA4: React.FC = () => {
 
   if (!invoice || !customer) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="lg" sx={{ paddingTop: 4, paddingBottom: 4 }}>
         <Alert severity="error">Invoice not found</Alert>
       </Container>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ paddingTop: 4, paddingBottom: 4 }}>
       {/* Print controls - hidden when printing */}
-      <Box sx={{ mb: 3, '@media print': { display: 'none' } }}>
+      <Box sx={{ marginBottom: 3, '@media print': { display: 'none' } }}>
         <Button
           variant="outlined"
           startIcon={<ArrowBack />}
           onClick={handleBack}
-          sx={{ mr: 2 }}
+          sx={{ marginRight: 2 }}
         >
-          Back to Invoice
+          {translate('actions.back')}
         </Button>
         <Button
           variant="contained"
           startIcon={<Print />}
           onClick={handlePrint}
         >
-          {t('actions.print')}
+          {translate('actions.print')}
         </Button>
       </Box>
 
@@ -107,28 +118,28 @@ export const PrintA4: React.FC = () => {
         }}
       >
         {/* Header */}
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            {t('app.title')}
+        <Box sx={{ marginBottom: 4, textAlign: 'center' }}>
+          <Typography variant="h4" component="h1" marginBottom={2}>
+            {translate('app.title')}
           </Typography>
           <Typography variant="h5" component="h2">
-            {t('nav.invoice')}
+            {translate('nav.invoice')}
           </Typography>
         </Box>
 
         {/* Invoice details */}
-        <Box display="flex" justifyContent="space-between" mb={4}>
+        <Box display="flex" justifyContent="space-between" marginBottom={4}>
           <Box>
-            <Typography variant="h6" gutterBottom>
-              {t('labels.invoiceNo')}: {invoice.invoiceNo}
+            <Typography variant="h6" marginBottom={2}>
+              {translate('labels.invoiceNo')}: {invoice.invoiceNo}
             </Typography>
             <Typography>
-              {t('labels.date')}: {new Date(invoice.date).toLocaleDateString()}
+              {translate('labels.date')}: {new Date(invoice.date).toLocaleDateString()}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="h6" gutterBottom>
-              {t('labels.customer')}
+            <Typography variant="h6" marginBottom={2}>
+              {translate('labels.customer')}
             </Typography>
             <Typography>{customer.name}</Typography>
             <Typography>{customer.mobile}</Typography>
@@ -137,29 +148,29 @@ export const PrintA4: React.FC = () => {
         </Box>
 
         {/* Line items table */}
-        <TableContainer sx={{ mb: 3 }}>
+        <TableContainer sx={{ marginBottom: 3 }}>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>{t('labels.item')}</TableCell>
-                <TableCell align="right">{t('labels.price')}</TableCell>
-                <TableCell align="right">{t('labels.qty')}</TableCell>
-                <TableCell align="right">{t('labels.vat')}</TableCell>
+                <TableCell>{translate('labels.item')}</TableCell>
+                <TableCell align="right">{translate('labels.price')}</TableCell>
+                <TableCell align="right">{translate('labels.qty')}</TableCell>
+                <TableCell align="right">{translate('labels.vat')}</TableCell>
                 <TableCell align="right">Line Total</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {invoice.lines.map((line, index) => {
-                const item = items.find(i => i.id === line.itemId);
+                const item = items.find(item => item.id === line.itemId);
                 const lineTotals = computeLine(line);
                 
                 return (
                   <TableRow key={index}>
-                    <TableCell>{item?.name || 'Unknown Item'}</TableCell>
-                    <TableCell align="right">${line.price.toFixed(2)}</TableCell>
+                    <TableCell>{item?.name || 'منتج غير معروف'}</TableCell>
+                    <TableCell align="right">{line.price.toFixed(2)} ريال</TableCell>
                     <TableCell align="right">{line.qty}</TableCell>
                     <TableCell align="right">{line.vatPercent}%</TableCell>
-                    <TableCell align="right">${lineTotals.grand.toFixed(2)}</TableCell>
+                    <TableCell align="right">{lineTotals.grand.toFixed(2)} ريال</TableCell>
                   </TableRow>
                 );
               })}
@@ -168,28 +179,28 @@ export const PrintA4: React.FC = () => {
         </TableContainer>
 
         {/* Totals */}
-        <Box display="flex" justifyContent="flex-end" mb={3}>
+        <Box display="flex" justifyContent="flex-end" marginBottom={3}>
           <Box sx={{ minWidth: 200 }}>
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>{t('labels.subtotal')}:</Typography>
-              <Typography>${invoice.subtotal.toFixed(2)}</Typography>
+            <Box display="flex" justifyContent="space-between" marginBottom={1}>
+              <Typography>{translate('labels.subtotal')}:</Typography>
+              <Typography>{invoice.subtotal.toFixed(2)} ريال</Typography>
             </Box>
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>{t('labels.totalVat')}:</Typography>
-              <Typography>${invoice.totalVat.toFixed(2)}</Typography>
+            <Box display="flex" justifyContent="space-between" marginBottom={1}>
+              <Typography>{translate('labels.totalVat')}:</Typography>
+              <Typography>{invoice.totalVat.toFixed(2)} ريال</Typography>
             </Box>
             <Box display="flex" justifyContent="space-between" borderTop={1} pt={1}>
-              <Typography variant="h6">{t('labels.grandTotal')}:</Typography>
-              <Typography variant="h6">${invoice.grandTotal.toFixed(2)}</Typography>
+              <Typography variant="h6">{translate('labels.grandTotal')}:</Typography>
+              <Typography variant="h6">{invoice.grandTotal.toFixed(2)} ريال</Typography>
             </Box>
           </Box>
         </Box>
 
         {/* Remarks */}
         {invoice.remarks && (
-          <Box sx={{ mt: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              {t('labels.remarks')}
+          <Box sx={{ marginTop: 3 }}>
+            <Typography variant="h6" marginBottom={2}>
+              {translate('labels.remarks')}
             </Typography>
             <Typography>{invoice.remarks}</Typography>
           </Box>
